@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Profile & Budgets</span>
+        <h1>Settings</h1>
+        <p class="subtitle">Update your salary and category limits any time — everything on the dashboard recalculates automatically.</p>
+    </div>
+</div>
+
+<form method="POST">
+    <div class="grid-2">
+        <div class="card">
+            <div class="section-title">Profile</div>
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input class="form-control" type="text" name="name" id="name" value="{{ profile.name }}" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="monthly_salary">Monthly Salary (₹)</label>
+                    <input class="form-control" type="number" name="monthly_salary" id="monthly_salary" value="{{ profile.monthly_salary }}" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="salary_day">Salary Credit Day</label>
+                    <select class="form-control" name="salary_day" id="salary_day">
+                        {% for d in range(1, 29) %}
+                        <option value="{{ d }}" {% if d == profile.salary_day %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <p class="muted" style="font-size:12.5px; margin-top:8px;">This value drives every "remaining balance" and "% spent" calculation across the app — change it any time your salary changes.</p>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Monthly Budgets by Category</div>
+            {% for cat in categories %}
+            <div class="form-group">
+                <label for="budget_{{ cat }}">{{ cat }}</label>
+                <input class="form-control" type="number" name="budget_{{ cat }}" id="budget_{{ cat }}" value="{{ budgets.get(cat, 0) }}" step="0.01" min="0">
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="margin-top:24px;">Save Settings</button>
+</form>
+{% endblock %}

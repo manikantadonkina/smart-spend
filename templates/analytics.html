@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Year in Review</span>
+        <h1>Analytics — {{ year }}</h1>
+        <p class="subtitle">Spending trends across the full year.</p>
+    </div>
+    <form method="GET" style="display:flex; gap:8px;">
+        <select name="year" class="form-control" onchange="this.form.submit()" style="width:auto;">
+            {% for y in range(year - 3, year + 1) %}
+            <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="grid-3" style="margin-bottom:24px;">
+    <div class="stat-card accent-mint">
+        <div class="stat-label">Yearly Salary</div>
+        <div class="stat-value">₹{{ "{:,.0f}".format(yearly_salary) }}</div>
+        <div class="stat-sub">Based on current monthly salary × 12</div>
+    </div>
+    <div class="stat-card accent-amber">
+        <div class="stat-label">Yearly Spend</div>
+        <div class="stat-value">₹{{ "{:,.0f}".format(yearly_total) }}</div>
+        <div class="stat-sub">Across {{ year }}</div>
+    </div>
+    <div class="stat-card {% if yearly_salary - yearly_total < 0 %}accent-coral{% else %}accent-sky{% endif %}">
+        <div class="stat-label">Net Saved</div>
+        <div class="stat-value">₹{{ "{:,.0f}".format(yearly_salary - yearly_total) }}</div>
+        <div class="stat-sub">Salary minus total spend</div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+    <div class="section-title">Monthly Spend</div>
+    <div style="height:280px;">
+        <canvas id="yearlyBar"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <div class="section-title">Spend by Category — {{ year }}</div>
+    <div style="height:300px;">
+        <canvas id="categoryBar"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    new Chart(document.getElementById('yearlyBar'), {
+        type: 'bar',
+        data: {
+            labels: {{ month_names|tojson }},
+            datasets: [{
+                label: 'Spend',
+                data: {{ yearly|tojson }},
+                backgroundColor: '#34D399',
+                borderRadius: 6,
+                maxBarThickness: 36
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94A3B8' } },
+                y: { grid: { color: '#2A3850' }, ticks: { color: '#94A3B8' } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('categoryBar'), {
+        type: 'bar',
+        data: {
+            labels: {{ category_yearly.keys()|list|tojson }},
+            datasets: [{
+                label: 'Spend',
+                data: {{ category_yearly.values()|list|tojson }},
+                backgroundColor: ['#34D399','#38BDF8','#A78BFA','#FB7185','#FBBF24','#F472B6','#22D3EE','#FB923C'],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: '#2A3850' }, ticks: { color: '#94A3B8' } },
+                y: { grid: { display: false }, ticks: { color: '#94A3B8' } }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Store{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Mock Marketplace</span>
+        <h1>Shop & Compare Prices</h1>
+        <p class="subtitle">Every item is listed across multiple platforms — the cheapest is flagged automatically.</p>
+    </div>
+    <a href="{{ url_for('view_cart') }}" class="btn btn-secondary">🛒 View Cart ({{ cart_count }})</a>
+</div>
+
+<div class="category-pills">
+    <a href="{{ url_for('store') }}" class="cat-pill {% if not active_category %}active{% endif %}">All</a>
+    {% for cat in categories %}
+    <a href="{{ url_for('store', category=cat) }}" class="cat-pill {% if active_category == cat %}active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+</div>
+
+{% for group in groups %}
+<div class="product-group">
+    <div class="product-group-title">{{ group[0].name }} <span class="muted" style="font-weight:400;">· {{ group[0].category }}</span></div>
+    <div class="platform-options">
+        {% for product in group %}
+        <div class="product-card {% if product.is_cheapest %}cheapest{% endif %}">
+            {% if product.is_cheapest %}<span class="cheapest-badge">BEST PRICE</span>{% endif %}
+            <div class="product-emoji">{{ product.image_emoji }}</div>
+            <div class="product-platform">{{ product.platform }}</div>
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-desc">{{ product.description }}</div>
+            <div class="product-price">₹{{ "{:,.0f}".format(product.price) }}</div>
+            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                <button type="submit" class="btn btn-primary btn-block btn-sm">Add to Cart</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

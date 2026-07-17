@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ledger{% endblock %} · PayTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">₹</span>
+                <div class="brand-text">
+                    <strong>SmartSpend Manager&smart ordering system</strong>
+                    <small>Smart Expense Ledger</small>
+                </div>
+            </div>
+
+            <nav class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon">◎</span> Dashboard
+                </a>
+                <a href="{{ url_for('store') }}" class="nav-link {% if request.endpoint in ['store','view_cart','order_success'] %}active{% endif %}">
+                    <span class="nav-icon">⛁</span> Store
+                </a>
+                <a href="{{ url_for('expenses_list') }}" class="nav-link {% if request.endpoint in ['expenses_list','add_expense'] %}active{% endif %}">
+                    <span class="nav-icon">▤</span> Expense Ledger
+                </a>
+                <a href="{{ url_for('analytics') }}" class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}">
+                    <span class="nav-icon">◑</span> Analytics
+                </a>
+                <a href="{{ url_for('settings') }}" class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">
+                    <span class="nav-icon">⚙</span> Settings
+                </a>
+            </nav>
+
+            <a href="{{ url_for('view_cart') }}" class="cart-pill {% if request.endpoint == 'view_cart' %}active{% endif %}">
+                <span class="nav-icon">🛒</span> Cart
+                {% if cart_count_global is defined and cart_count_global > 0 %}
+                    <span class="cart-badge">{{ cart_count_global }}</span>
+                {% endif %}
+            </a>
+        </aside>
+
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

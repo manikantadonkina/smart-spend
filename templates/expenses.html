@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Expense Ledger{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Full History</span>
+        <h1>Expense Ledger</h1>
+        <p class="subtitle">Every online and offline purchase, in one place.</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <a href="{{ url_for('export_csv') }}" class="btn btn-secondary">⬇ Export CSV</a>
+        <a href="{{ url_for('add_expense') }}" class="btn btn-primary">+ Add Offline Expense</a>
+    </div>
+</div>
+
+<form class="filter-bar" method="GET">
+    <select name="source" onchange="this.form.submit()">
+        <option value="">All Sources</option>
+        <option value="online" {% if filter_source == 'online' %}selected{% endif %}>Online</option>
+        <option value="offline" {% if filter_source == 'offline' %}selected{% endif %}>Offline</option>
+    </select>
+    <select name="category" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if filter_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+    </select>
+    <input type="month" name="month" value="{{ filter_month }}" onchange="this.form.submit()">
+    {% if filter_source or filter_category or filter_month %}
+    <a href="{{ url_for('expenses_list') }}" class="btn btn-ghost btn-sm">Clear filters</a>
+    {% endif %}
+</form>
+
+<div class="card">
+    <div class="section-title">
+        {{ expenses|length }} transaction(s)
+        <span style="color:var(--mint); font-size:18px;">₹{{ "{:,.0f}".format(total) }}</span>
+    </div>
+
+    {% if expenses %}
+    <table class="ledger">
+        <thead>
+            <tr>
+                <th>Date</th><th>Item</th><th>Category</th><th>Source</th><th>Payment / Platform</th>
+                <th style="text-align:right;">Amount</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in expenses %}
+            <tr>
+                <td class="muted">{{ e.expense_date }}</td>
+                <td>{{ e.item_name }}</td>
+                <td class="muted">{{ e.category }}</td>
+                <td><span class="tag tag-{{ e.source }}">{{ e.source }}</span></td>
+                <td class="muted">{{ e.platform or e.payment_mode or '-' }}</td>
+                <td class="amount-cell" style="text-align:right;">₹{{ "{:,.0f}".format(e.amount) }}</td>
+                <td>
+                    <form action="{{ url_for('delete_expense', expense_id=e.id) }}" method="POST" onsubmit="return confirm('Delete this expense?');">
+                        <button type="submit" class="btn btn-ghost btn-sm">✕</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🧾</div>
+        <p>No transactions match these filters.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Checkout</span>
+        <h1>Your Cart</h1>
+        <p class="subtitle">Checking out logs every item straight into your expense ledger as "online".</p>
+    </div>
+    <a href="{{ url_for('store') }}" class="btn btn-ghost">← Continue Shopping</a>
+</div>
+
+{% if cart_items %}
+<div class="grid-2">
+    <div class="card">
+        {% for item in cart_items %}
+        <div class="cart-item">
+            <div class="cart-item-emoji">{{ item.image_emoji }}</div>
+            <div class="cart-item-info">
+                <div class="name">{{ item.name }}</div>
+                <div class="meta">{{ item.platform }} · ₹{{ "{:,.0f}".format(item.price) }} each</div>
+                {% if item.cheaper_alternatives %}
+                <div class="cheaper-alert">
+                    💡 Found cheaper: <strong>{{ item.cheaper_alternatives[0].platform }}</strong> has this for ₹{{ "{:,.0f}".format(item.cheaper_alternatives[0].price) }}
+                    (save ₹{{ "{:,.0f}".format(item.price - item.cheaper_alternatives[0].price) }})
+                    — <a href="{{ url_for('store', category=item.category) }}" style="color:var(--amber); text-decoration:underline;">switch</a>
+                </div>
+                {% endif %}
+            </div>
+            <form action="{{ url_for('update_cart', cart_id=item.cart_id) }}" method="POST" class="qty-control">
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" onchange="this.form.submit()">
+            </form>
+            <div class="amount-cell" style="width:80px; text-align:right;">₹{{ "{:,.0f}".format(item.subtotal) }}</div>
+            <form action="{{ url_for('remove_from_cart', cart_id=item.cart_id) }}" method="POST">
+                <button type="submit" class="btn btn-ghost btn-sm">✕</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card" style="align-self: start;">
+        <div class="section-title">Order Summary</div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:14px;">
+            <span class="muted">Items</span>
+            <span>{{ cart_items|length }}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:18px; font-size:18px; font-weight:700; padding-top:14px; border-top:1px solid var(--line);">
+            <span>Total</span>
+            <span>₹{{ "{:,.0f}".format(total) }}</span>
+        </div>
+        <form action="{{ url_for('checkout') }}" method="POST">
+            <button type="submit" class="btn btn-primary btn-block">Checkout & Log Expense</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <p>Your cart is empty.</p>
+        <a href="{{ url_for('store') }}" class="btn btn-primary" style="margin-top:12px;">Browse Store</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">{{ month_name }} {{ year }}</span>
+        <h1>Hey {{ profile.name }}, here's where your money went 👋</h1>
+        <p class="subtitle">Salary day is the {{ profile.salary_day }}{{ 'st' if profile.salary_day == 1 else ('nd' if profile.salary_day == 2 else ('rd' if profile.salary_day == 3 else 'th')) }} of every month.</p>
+    </div>
+    <a href="{{ url_for('add_expense') }}" class="btn btn-primary">+ Add Offline Expense</a>
+</div>
+
+<div class="grid-3" style="margin-bottom: 24px;">
+    <div class="stat-card accent-mint">
+        <div class="stat-label">Monthly Salary</div>
+        <div class="stat-value">₹{{ "{:,.0f}".format(profile.monthly_salary) }}</div>
+        <div class="stat-sub">Fixed income, editable in Settings</div>
+    </div>
+    <div class="stat-card {% if remaining < 0 %}accent-coral{% else %}accent-sky{% endif %}">
+        <div class="stat-label">{{ 'Remaining' if remaining >= 0 else 'Over Budget By' }}</div>
+        <div class="stat-value">₹{{ "{:,.0f}".format(remaining|abs) }}</div>
+        <div class="stat-sub">{{ spent_pct }}% of salary spent so far</div>
+    </div>
+    <div class="stat-card accent-amber">
+        <div class="stat-label">Total Spent</div>
+        <div class="stat-value">₹{{ "{:,.0f}".format(summary.total_spent) }}</div>
+        <div class="stat-sub">₹{{ "{:,.0f}".format(summary.online_spent) }} online · ₹{{ "{:,.0f}".format(summary.offline_spent) }} offline</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="section-title">
+            Budget by Category
+            <span class="muted" style="font-size:12px; font-weight:500;">This month</span>
+        </div>
+        {% for cat in category_data %}
+        <div class="budget-row">
+            <div class="budget-row-top">
+                <span class="cat-name">{{ cat.category }}</span>
+                <span class="cat-amount">₹{{ "{:,.0f}".format(cat.spent) }} / ₹{{ "{:,.0f}".format(cat.limit) }}</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill {% if cat.over %}over{% elif cat.pct > 75 %}warn{% endif %}" style="width: {{ cat.pct }}%;"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="section-title">Salary Wheel</div>
+        <div style="position:relative; height:220px;">
+            <canvas id="salaryWheel"></canvas>
+        </div>
+        <div class="donut-legend" style="margin-top:18px;">
+            <div class="legend-item">
+                <span class="legend-dot" style="background:#34D399;"></span>
+                <span class="legend-label">Remaining</span>
+                <span class="legend-value">₹{{ "{:,.0f}".format(remaining if remaining > 0 else 0) }}</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background:#38BDF8;"></span>
+                <span class="legend-label">Spent Online</span>
+                <span class="legend-value">₹{{ "{:,.0f}".format(summary.online_spent) }}</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot" style="background:#A78BFA;"></span>
+                <span class="legend-label">Spent Offline</span>
+                <span class="legend-value">₹{{ "{:,.0f}".format(summary.offline_spent) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-32">
+    <div class="section-title">
+        Recent Activity
+        <a href="{{ url_for('expenses_list') }}" class="muted" style="font-size:12.5px; font-weight:600;">View all →</a>
+    </div>
+    {% if recent %}
+    <table class="ledger">
+        <thead>
+            <tr><th>Date</th><th>Item</th><th>Category</th><th>Source</th><th style="text-align:right;">Amount</th></tr>
+        </thead>
+        <tbody>
+            {% for e in recent %}
+            <tr>
+                <td class="muted">{{ e.expense_date }}</td>
+                <td>{{ e.item_name }}</td>
+                <td class="muted">{{ e.category }}</td>
+                <td><span class="tag tag-{{ e.source }}">{{ e.source }}</span></td>
+                <td class="amount-cell" style="text-align:right;">₹{{ "{:,.0f}".format(e.amount) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🧾</div>
+        <p>No expenses logged yet. Visit the store or add an offline expense to get started.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ctx = document.getElementById('salaryWheel');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Remaining', 'Spent Online', 'Spent Offline'],
+            datasets: [{
+                data: [
+                    {{ remaining if remaining > 0 else 0 }},
+                    {{ summary.online_spent }},
+                    {{ summary.offline_spent }}
+                ],
+                backgroundColor: ['#34D399', '#38BDF8', '#A78BFA'],
+                borderColor: '#16213A',
+                borderWidth: 3,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endblock %}

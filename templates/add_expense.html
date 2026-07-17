@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Add Expense{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Manual Entry</span>
+        <h1>Add Offline Expense</h1>
+        <p class="subtitle">For cash or in-store purchases that don't go through the mock store.</p>
+    </div>
+</div>
+
+<div class="card" style="max-width: 560px;">
+    <form method="POST">
+        <div class="form-group">
+            <label for="item_name">Item Name</label>
+            <input class="form-control" type="text" name="item_name" id="item_name" required placeholder="e.g. Vegetables from local market">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select class="form-control" name="category" id="category" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="amount">Amount (₹)</label>
+                <input class="form-control" type="number" name="amount" id="amount" step="0.01" min="0" required placeholder="0.00">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="payment_mode">Payment Mode</label>
+                <select class="form-control" name="payment_mode" id="payment_mode" required>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="Credit Card">Credit Card</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="expense_date">Date</label>
+                <input class="form-control" type="date" name="expense_date" id="expense_date" value="{{ today }}" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes (optional)</label>
+            <input class="form-control" type="text" name="notes" id="notes" placeholder="Any extra detail">
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:24px;">
+            <button type="submit" class="btn btn-primary">Save Expense</button>
+            <a href="{{ url_for('expenses_list') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
